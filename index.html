@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  </head>
+  <body>
+    <script>
+      let spineLength = 30;
+      let angleOffset = 0;
+
+      function setup() {
+        createCanvas(windowWidth, windowHeight);
+        stroke(255);
+        strokeWeight(2);
+        noFill();
+      }
+
+      function draw() {
+        background(0);
+        let baseX = mouseX;
+        let baseY = mouseY;
+
+        let spine = [];
+        let angle = angleOffset;
+        let r = 10;
+
+        for (let i = 0; i < spineLength; i++) {
+          let x = baseX + cos(angle) * i * r;
+          let y = baseY + sin(angle) * i * r;
+          spine.push(createVector(x, y));
+          angle += sin(frameCount * 0.1 + i * 0.5) * 0.05;
+        }
+
+        // Draw spine
+        for (let i = 0; i < spine.length - 1; i++) {
+          line(spine[i].x, spine[i].y, spine[i + 1].x, spine[i + 1].y);
+        }
+
+        // Legs
+        for (let i = 5; i < spine.length; i += 6) {
+          let dir = p5.Vector.sub(spine[i + 1], spine[i - 1])
+            .normalize()
+            .rotate(HALF_PI);
+          let legBase = spine[i];
+          let legEnd = p5.Vector.add(legBase, dir.copy().mult(20));
+          line(legBase.x, legBase.y, legEnd.x, legEnd.y);
+          drawToes(legEnd, dir.copy().rotate(QUARTER_PI));
+          drawToes(legEnd, dir.copy().rotate(-QUARTER_PI));
+        }
+
+        // Tail
+        for (let i = spine.length - 1; i > spine.length - 5; i--) {
+          let t = (i - (spine.length - 5)) / 4;
+          let len = lerp(10, 2, t);
+          if (spine[i - 1]) {
+            line(spine[i].x, spine[i].y, spine[i - 1].x, spine[i - 1].y);
+          }
+        }
+
+        // Head
+        fill(255);
+        circle(spine[0].x, spine[0].y, 5);
+
+        angleOffset += 0.01;
+      }
+
+      function drawToes(base, dir) {
+        let toe1 = p5.Vector.add(
+          base,
+          dir
+            .copy()
+            .rotate(PI / 6)
+            .mult(5)
+        );
+        let toe2 = p5.Vector.add(
+          base,
+          dir
+            .copy()
+            .rotate(-PI / 6)
+            .mult(5)
+        );
+        line(base.x, base.y, toe1.x, toe1.y);
+        line(base.x, base.y, toe2.x, toe2.y);
+      }
+    </script>
+  </body>
+</html>
